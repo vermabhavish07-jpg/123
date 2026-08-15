@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>for Geet 🩵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sky-1:#eef8ff;
+    --sky-2:#dcf0fe;
+    --sky-3:#c8e7fc;
+    --white:#ffffff;
+    --rose:#e94360;
+    --rose-2:#ff8aa1;
+    --pink-pale:#ffe3ea;
+    --lavender:#d9c9f7;
+    --ink:#3c4f66;
+    --ink-soft:#6b7f95;
+    --gold:#ffcf6b;
+    --shadow: 0 10px 30px rgba(60,79,102,0.12);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    font-family:'Quicksand', sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+    background: linear-gradient(180deg, var(--sky-1), var(--sky-2) 55%, var(--sky-3));
+  }
+  h1,h2,h3,.script{ font-family:'Dancing Script', cursive; }
+  .hand{ font-family:'Caveat', cursive; }
+
+  #app{ position:relative; width:100vw; height:100vh; overflow:hidden; }
+
+  /* ---------- Ambient background particles ---------- */
+  #ambient{ position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .amb-item{ position:absolute; bottom:-40px; opacity:0; will-change: transform, opacity; user-select:none; }
+  @keyframes floatUp{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    8%{ opacity:.85; }
+    92%{ opacity:.6; }
+    100%{ transform:translateY(-115vh) translateX(var(--drift,20px)) rotate(360deg); opacity:0; }
+  }
+
+  /* clouds drifting sideways */
+  .cloud{
+    position:fixed; top:var(--ct,10%); left:-220px; z-index:0;
+    font-size:var(--cs,70px); opacity:.55; filter:blur(0.2px);
+    animation: driftCloud var(--cdur,40s) linear infinite;
+  }
+  @keyframes driftCloud{ from{ transform:translateX(0);} to{ transform:translateX(130vw);} }
+
+  /* ---------- Scenes ---------- */
+  .scene{
+    position:absolute; inset:0; z-index:2;
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    padding: 70px 20px 40px;
+    text-align:center;
+    overflow-y:auto;
+  }
+  .scene.active{ display:flex; animation: sceneIn .6s ease; }
+  @keyframes sceneIn{ from{ opacity:0; transform:scale(.97);} to{ opacity:1; transform:scale(1);} }
+
+  .eyebrow{ letter-spacing:.08em; text-transform:uppercase; font-size:12px; color:var(--ink-soft); font-weight:600; margin-bottom:6px;}
+  .title-xl{ font-size: clamp(34px, 8vw, 58px); margin: 6px 0; color:var(--ink); line-height:1.1; }
+  .subtitle{ font-size: clamp(15px, 3.6vw, 19px); color:var(--ink-soft); max-width:520px; margin: 8px auto 22px; }
+
+  .btn{
+    font-family:'Quicksand', sans-serif; font-weight:700; font-size:16px;
+    border:none; cursor:pointer; border-radius: 999px;
+    padding: 14px 28px; color:white;
+    background: linear-gradient(135deg, var(--rose), var(--rose-2));
+    box-shadow: 0 8px 20px rgba(233,67,96,0.35);
+    transition: transform .18s ease, box-shadow .18s ease;
+    touch-action: manipulation;
+  }
+  .btn:hover{ transform: translateY(-3px) scale(1.03); box-shadow: 0 12px 24px rgba(233,67,96,0.42); }
+  .btn:active{ transform: translateY(0) scale(0.97); }
+  .btn.ghost{
+    background: white; color:var(--rose); border: 2px solid var(--pink-pale);
+    box-shadow: var(--shadow);
+  }
+  .btn.sky{
+    background: linear-gradient(135deg, #8fc9f7, #a9dcf9); box-shadow: 0 8px 20px rgba(90,160,220,0.35);
+  }
+  .btn-row{ display:flex; gap:14px; flex-wrap:wrap; justify-content:center; margin-top:10px; }
+
+  .tiny-link{
+    background:none; border:none; color:var(--ink-soft); font-family:'Caveat',cursive;
+    font-size:19px; cursor:pointer; opacity:.8; margin-top:18px;
+  }
+  .tiny-link:hover{ opacity:1; color:var(--rose); }
+
+  /* top chrome: back + home + progress hearts */
+  #chrome{
+    position:fixed; top:0; left:0; right:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 14px 16px; pointer-events:none;
+  }
+  .chrome-btn{
+    pointer-events:auto;
+    width:40px; height:40px; border-radius:50%; border:none;
+    background: rgba(255,255,255,0.75); backdrop-filter: blur(6px);
+    box-shadow: var(--shadow); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:18px; color:var(--rose); transition: transform .15s ease;
+  }
+  .chrome-btn:hover{ transform: scale(1.08); }
+  .chrome-btn.hidden-btn{ visibility:hidden; }
+  #progress{ pointer-events:auto; display:flex; gap:5px; background:rgba(255,255,255,0.6); backdrop-filter: blur(6px); padding:6px 10px; border-radius:999px; box-shadow: var(--shadow);}
+  .p-heart{ font-size:12px; opacity:.35; transition: all .25s ease; }
+  .p-heart.filled{ opacity:1; transform: scale(1.15); }
+
+  #sound-btn{ pointer-events:auto; }
+
+  /* ---------- Modal (love-note popup) ---------- */
+  #modal-overlay{
+    position:fixed; inset:0; z-index:100; display:none;
+    align-items:center; justify-content:center;
+    background: rgba(60,79,102,0.28); backdrop-filter: blur(3px);
+    padding:20px;
+  }
+  #modal-overlay.show{ display:flex; animation: fadeIn .25s ease; }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  .modal-card{
+    position:relative; max-width:420px; width:100%;
+    background: linear-gradient(160deg, #ffffff, var(--pink-pale) 140%);
+    border-radius: 26px; padding: 34px 26px 28px;
+    box-shadow: 0 24px 60px rgba(60,79,102,0.28);
+    animation: popIn .35s cubic-bezier(.2,1.4,.4,1);
+    border: 2px solid rgba(255,255,255,0.8);
+  }
+  @keyframes popIn{ from{ opacity:0; transform: scale(.7) translateY(20px);} to{ opacity:1; transform:scale(1) translateY(0);} }
+  .modal-close{
+    position:absolute; top:12px; right:14px; background:none; border:none;
+    font-size:20px; color:var(--ink-soft); cursor:pointer;
+  }
+  .modal-deco{ font-size:26px; margin-bottom:6px; }
+  .modal-text{ font-family:'Caveat', cursive; font-size:23px; line-height:1.35; color:var(--ink); white-space:pre-line;}
+
+  /* ---------- Scene 1: entry ---------- */
+  #s1-heart-btn{ position:relative; }
+  .psst{
+    position:fixed; bottom:26px; right:22px; font-family:'Caveat',cursive; font-size:17px;
+    color:var(--ink-soft); background:rgba(255,255,255,.6); padding:6px 12px; border-radius:14px;
+    border:none; cursor:pointer; z-index:5;
+  }
+
+  /* dodging sticker easter egg */
+  #dodger{
+    position:fixed; z-index:6; font-size:34px; cursor:pointer; user-select:none;
+    transition: left .25s ease, top .25s ease; left:20px; bottom:70px;
+  }
+
+  /* ---------- Scene 2: choice ---------- */
+  .choice-row{ display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+
+  /* ---------- Scene 3: balloons ---------- */
+  #balloon-field{ position:relative; width:100%; max-width:640px; height:60vh; min-height:380px; }
+  .balloon{
+    position:absolute; width:64px; cursor:pointer; user-select:none;
+    animation: bob 3.4s ease-in-out infinite;
+    filter: drop-shadow(0 8px 10px rgba(60,79,102,0.18));
+    transition: transform .2s ease;
+  }
+  .balloon:hover{ transform: scale(1.08); }
+  .balloon.launched{ animation: launch 1.1s ease forwards !important; pointer-events:none; }
+  @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-14px);} }
+  @keyframes launch{ to{ transform: translateY(-140vh) rotate(12deg); opacity:0; } }
+  .balloon svg{ width:100%; display:block; }
+
+  /* ---------- Scene 4: roses ---------- */
+  #rose-field{ position:relative; width:100%; max-width:640px; height:58vh; min-height:380px; }
+  .rose{ position:absolute; font-size:44px; cursor:pointer; user-select:none; transition: transform .2s ease; filter: drop-shadow(0 6px 8px rgba(60,79,102,.18)); }
+  .rose:hover{ transform: scale(1.15) rotate(-4deg); }
+  .rose.secret{ filter: drop-shadow(0 0 10px rgba(233,67,96,.55)); }
+
+  /* ---------- Scene 5: heart puzzle ---------- */
+  #heart-field{ position:relative; width:100%; max-width:600px; height:52vh; min-height:340px; }
+  .puzzle-heart{ position:absolute; font-size:42px; cursor:pointer; user-select:none; animation: bob 2.6s ease-in-out infinite; transition: transform .2s ease;}
+  .puzzle-heart:hover{ transform: scale(1.2); }
+
+  /* ---------- Scene 6: gift box ---------- */
+  .giftbox{ font-size:96px; cursor:pointer; transition: transform .2s ease; user-select:none;}
+  .giftbox:hover{ transform: scale(1.06) rotate(-2deg); }
+  #notes-wrap{ display:flex; flex-wrap:wrap; gap:14px; justify-content:center; max-width:640px; margin-top:20px; }
+  .note-card{
+    background:white; border-radius:18px; padding:16px 18px; width:150px; min-height:90px;
+    box-shadow: var(--shadow); cursor:pointer; display:flex; align-items:center; justify-content:center;
+    font-family:'Caveat',cursive; font-size:18px; color:var(--ink); transition: transform .18s ease;
+    border: 2px solid var(--pink-pale);
+  }
+  .note-card:hover{ transform: translateY(-4px) rotate(-1deg); }
+
+  /* ---------- Scene 7: teasing ---------- */
+  #complaints{ display:flex; flex-direction:column; gap:12px; max-width:440px; width:100%; margin: 10px auto 18px;}
+  .complaint-card{
+    background:white; border-radius:16px; padding:14px 18px; box-shadow:var(--shadow);
+    text-align:left; font-size:15px; border-left: 5px solid var(--rose-2);
+  }
+  .complaint-card b{ color:var(--rose); }
+
+  /* ---------- Scene 8: letter ---------- */
+  .envelope{ font-size:100px; cursor:pointer; transition: transform .2s ease; user-select:none;}
+  .envelope:hover{ transform: translateY(-4px) scale(1.03); }
+  .letter-paper{
+    max-width:480px; background: #fffdf7; border-radius:14px; padding:30px 26px;
+    box-shadow: var(--shadow); text-align:left; font-family:'Caveat',cursive; font-size:20px;
+    line-height:1.5; color:#4a3f33; white-space:pre-line; margin-top:10px;
+    animation: unfold .5s ease;
+  }
+  @keyframes unfold{ from{ opacity:0; transform: translateY(20px) scaleY(.9);} to{ opacity:1; transform:translateY(0) scaleY(1);} }
+
+  /* confetti burst */
+  .burst-item{ position:fixed; z-index:90; pointer-events:none; font-size:22px; }
+  @keyframes burstMove{ to{ transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); opacity:0; } }
+
+  /* utility */
+  .fade-hint{ font-size:13px; color:var(--ink-soft); margin-top:16px; opacity:.7; }
+  ::-webkit-scrollbar{ width:0; }
+
+  @media (max-width:480px){
+    .balloon{ width:52px; }
+    .note-card{ width:130px; font-size:16px; }
+    .envelope{ font-size:80px; }
+    .giftbox{ font-size:78px; }
+  }
+
+  /* ---------- Hidden butterfly easter egg (final scene) ---------- */
+  #butterfly{
+    position:fixed; width:40px; height:32px; z-index:15;
+    cursor:pointer; opacity:0; pointer-events:auto;
+    filter: drop-shadow(0 0 6px rgba(143,201,247,0.7));
+  }
+  .bf-flip{ width:100%; height:100%; transition: transform .35s ease; }
+  .bf-flip.facing-left{ transform: scaleX(-1); }
+  .bf-bob{ width:100%; height:100%; animation: bfBob 2.3s ease-in-out infinite; position:relative; }
+  @keyframes bfBob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-7px);} }
+  .bf-wing{ transform-box: fill-box; transform-origin: center; animation: bfFlap .45s ease-in-out infinite; }
+  @keyframes bfFlap{ 0%,100%{ transform:scaleX(1);} 50%{ transform:scaleX(0.5);} }
+  svg.butterfly-svg{ width:100%; height:100%; display:block; }
+  .bf-heart{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:28px; opacity:0; transform:scale(.3);
+    text-shadow: 0 0 14px rgba(233,67,96,0.85);
+  }
+  @keyframes bfSparkleFade{
+    from{ opacity:.9; transform: translateY(0) scale(1); }
+    to{ opacity:0; transform: translateY(-16px) scale(.4); }
+  }
+  .modal-card.closing{ animation: popOut .3s ease forwards; }
+  @keyframes popOut{ to{ opacity:0; transform: scale(.85) translateY(10px); } }
+
+</style>
+</head>
+<body>
+
+<div id="ambient"></div>
+
+<div id="chrome">
+  <button class="chrome-btn" id="back-btn" onclick="goBack()">←</button>
+  <div id="progress"></div>
+  <button class="chrome-btn" id="sound-btn" onclick="toggleSound()">🔈</button>
+</div>
+
+<div id="app">
+
+  <!-- SCENE 1 -->
+  <section class="scene" id="scene-1">
+    <div class="eyebrow">for someone very specific</div>
+    <h1 class="title-xl">Wait… this isn't a<br/>normal birthday website.</h1>
+    <p class="subtitle hand" style="font-size:20px;">Because you're not a normal person either.</p>
+    <button class="btn" id="s1-heart-btn" onclick="burstFrom(this,'❤️🩷✨'); confettiBig(); setTimeout(()=>goTo(2),450)">Okay… show me 👀</button>
+    <div class="fade-hint">psst, there might be a few secrets hiding around here.</div>
+  </section>
+
+  <!-- SCENE 2 -->
+  <section class="scene" id="scene-2">
+    <div class="eyebrow">quick question</div>
+    <h2 class="title-xl" style="font-size:clamp(28px,7vw,44px)">So… who do you think<br/>this is for?</h2>
+    <div class="choice-row">
+      <button class="btn" onclick="answerCorrect()">Me obviously 😌</button>
+      <button class="btn ghost" onclick="answerWrong()">Maybe someone else?</button>
+    </div>
+  </section>
+
+  <!-- SCENE 3 -->
+  <section class="scene" id="scene-3">
+    <div class="eyebrow">room two</div>
+    <h2 class="title-xl" style="font-size:clamp(26px,6.5vw,40px)">The Balloon Room</h2>
+    <p class="subtitle">pop a few. see what they're hiding.</p>
+    <div id="balloon-field"></div>
+    <button class="btn ghost" style="margin-top:10px;" id="s3-next" onclick="goTo(4)">The garden is this way 🌹</button>
+  </section>
+
+  <!-- SCENE 4 -->
+  <section class="scene" id="scene-4">
+    <div class="eyebrow">room three</div>
+    <h2 class="title-xl" style="font-size:clamp(26px,6.5vw,40px)">The Rose Garden</h2>
+    <p class="subtitle">every rose says something different.</p>
+    <div id="rose-field"></div>
+    <button class="btn ghost" style="margin-top:10px;" onclick="goTo(5)">Keep going →</button>
+  </section>
+
+  <!-- SCENE 5 -->
+  <section class="scene" id="scene-5">
+    <div class="eyebrow">room four</div>
+    <h2 class="title-xl" style="font-size:clamp(26px,6.5vw,40px)">Find the Right Heart</h2>
+    <p class="subtitle">only one of these actually works.</p>
+    <div id="heart-field"></div>
+  </section>
+
+  <!-- SCENE 6 -->
+  <section class="scene" id="scene-6">
+    <div class="eyebrow">room five</div>
+    <h2 class="title-xl" style="font-size:clamp(26px,6.5vw,40px)">A Little Box of<br/>Things I Like About You</h2>
+    <div id="giftbox-wrap">
+      <div class="giftbox" onclick="openGift()">🎁</div>
+      <div style="margin-top:6px;"><button class="btn" onclick="openGift()">Open it 🎁</button></div>
+    </div>
+    <div id="notes-wrap" style="display:none;"></div>
+    <button class="btn ghost" style="margin-top:20px; display:none;" id="s6-next" onclick="goTo(7)">There's more →</button>
+  </section>
+
+  <!-- SCENE 7 -->
+  <section class="scene" id="scene-7">
+    <div class="eyebrow">room six</div>
+    <h2 class="title-xl" style="font-size:clamp(24px,6vw,38px)">My Official List of<br/>Complaints…</h2>
+    <div id="complaints">
+      <div class="complaint-card"><b>Complaint #1:</b> You're stuck in my thoughts more than you should be.</div>
+      <div class="complaint-card"><b>Complaint #2:</b> You're too pretty to argue with, so I never win.</div>
+      <div class="complaint-card"><b>Complaint #3:</b> You make ordinary days feel like something worth remembering.</div>
+      <div class="complaint-card"><b>Complaint #4:</b> You somehow get more charming every single time I see you.</div>
+      <div class="complaint-card"><b>Complaint #5:</b> You made yourself very hard to stop thinking about.</div>
+    </div>
+    <p class="hand" style="font-size:22px; margin:4px 0;">Verdict?</p>
+    <button class="btn" onclick="verdict()">Guilty of being adorable 😌</button>
+  </section>
+
+  <!-- SCENE 8 -->
+  <section class="scene" id="scene-8">
+    <div class="eyebrow">room seven</div>
+    <h2 class="title-xl" style="font-size:clamp(24px,6vw,38px)">There's one thing<br/>I actually wanted to tell you…</h2>
+    <div id="envelope-wrap">
+      <div class="envelope" onclick="openLetter()">💌</div>
+      <div style="margin-top:6px;"><button class="btn" onclick="openLetter()">Open the letter</button></div>
+    </div>
+    <div class="letter-paper" id="letter-paper" style="display:none;"></div>
+    <button class="btn ghost" style="margin-top:20px; display:none;" id="s8-next" onclick="goTo(9)">Continue →</button>
+  </section>
+
+  <!-- SCENE 9 -->
+  <section class="scene" id="scene-9">
+    <div id="s9-text1" class="title-xl" style="font-size:clamp(26px,6vw,40px);">Okay… that's it.</div>
+    <div id="s9-text2" class="title-xl" style="font-size:clamp(26px,6vw,40px); display:none;">Actually…</div>
+    <button class="btn" id="s9-wait-btn" style="display:none;" onclick="finalReveal()">Wait 👀</button>
+  </section>
+
+  <!-- SCENE 10 -->
+  <section class="scene" id="scene-10">
+    <div class="eyebrow">the last room</div>
+    <h1 class="script" style="font-size:clamp(40px,10vw,72px); color:var(--rose); margin:0;">Happy Birthday, Geet ❤️</h1>
+    <p class="subtitle" style="max-width:480px;">Look at you… getting an entire website just for your birthday. Someone's a little special. 👀❤️ Consider this your official permission to be extra cute today.</p>
+    <p class="hand" style="font-size:20px; max-width:440px; color:var(--ink-soft);">Keep smiling. Keep being you. Don't get too used to this much attention… although, you probably deserve it. ❤️</p>
+    <button class="btn" style="margin-top:14px;" onclick="lastSurprise(this)">One last surprise?</button>
+    <div id="dodger" onclick="dodge(this)">🐝</div>
+  </section>
+
+</div>
+
+<button class="psst" onclick="dontClick()">psst… don't click me.</button>
+
+<div id="modal-overlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-deco" id="modal-deco">🩵</div>
+    <div class="modal-text" id="modal-text"></div>
+  </div>
+</div>
+
+<script>
+/* ============ CORE STATE ============ */
+const TOTAL_SCENES = 10;
+let current = 1;
+let history = [1];
+let soundOn = false;
+
+function renderProgress(){
+  const el = document.getElementById('progress');
+  el.innerHTML = '';
+  for(let i=1;i<=TOTAL_SCENES;i++){
+    const s = document.createElement('span');
+    s.className = 'p-heart' + (i<=current ? ' filled' : '');
+    s.textContent = '♥';
+    el.appendChild(s);
+  }
+}
+
+function goTo(n, push=true){
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  const target = document.getElementById('scene-'+n);
+  target.classList.add('active');
+  current = n;
+  if(push) history.push(n);
+  document.getElementById('back-btn').classList.toggle('hidden-btn', n===1);
+  renderProgress();
+  if(n===3) initBalloons();
+  if(n===4) initRoses();
+  if(n===5) initHeartPuzzle();
+  if(n===9) startFinalTrick();
+  if(n===10){ initButterfly(); showButterfly(); } else { hideButterfly(); }
+  window.scrollTo(0,0);
+}
+function goBack(){
+  if(history.length>1){
+    history.pop();
+    const prev = history[history.length-1];
+    goTo(prev, false);
+  }
+}
+
+/* ============ MODAL ============ */
+function openModal(text, deco){
+  document.getElementById('modal-text').textContent = text;
+  document.getElementById('modal-deco').textContent = deco || '🩵';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('show'); }
+
+/* ============ AMBIENT PARTICLES ============ */
+const ambientEmojis = ['❤️','🩷','⭐','✨','☁️'];
+function spawnAmbient(){
+  const el = document.createElement('span');
+  el.className = 'amb-item';
+  el.textContent = ambientEmojis[Math.floor(Math.random()*ambientEmojis.length)];
+  const size = 14 + Math.random()*18;
+  el.style.fontSize = size+'px';
+  el.style.left = (Math.random()*96)+'vw';
+  el.style.setProperty('--drift', (Math.random()*80-40)+'px');
+  const dur = 10 + Math.random()*10;
+  el.style.animation = `floatUp ${dur}s linear forwards`;
+  document.getElementById('ambient').appendChild(el);
+  setTimeout(()=>el.remove(), dur*1000+200);
+}
+setInterval(spawnAmbient, 900);
+for(let i=0;i<6;i++) setTimeout(spawnAmbient, i*300);
+
+// drifting clouds
+function spawnCloud(){
+  const c = document.createElement('div');
+  c.className = 'cloud';
+  c.textContent = '☁️';
+  c.style.setProperty('--ct', (Math.random()*70+3)+'%');
+  c.style.setProperty('--cs', (50+Math.random()*60)+'px');
+  c.style.setProperty('--cdur', (30+Math.random()*30)+'s');
+  c.style.opacity = 0.3 + Math.random()*0.3;
+  document.body.appendChild(c);
+  setTimeout(()=>c.remove(), 65000);
+}
+for(let i=0;i<4;i++) setTimeout(spawnCloud, i*3000);
+setInterval(spawnCloud, 14000);
+
+/* ============ BURST / CONFETTI ============ */
+function burstFrom(el, emojiStr, count=18){
+  const rect = el.getBoundingClientRect();
+  const ox = rect.left + rect.width/2;
+  const oy = rect.top + rect.height/2;
+  const emojis = emojiStr.split('');
+  for(let i=0;i<count;i++){
+    const s = document.createElement('span');
+    s.className = 'burst-item';
+    s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    s.style.left = ox+'px';
+    s.style.top = oy+'px';
+    const angle = Math.random()*Math.PI*2;
+    const dist = 80 + Math.random()*160;
+    s.style.setProperty('--tx', Math.cos(angle)*dist+'px');
+    s.style.setProperty('--ty', Math.sin(angle)*dist+'px');
+    s.style.setProperty('--rot', (Math.random()*360)+'deg');
+    s.style.fontSize = (14+Math.random()*14)+'px';
+    s.style.animation = `burstMove ${0.7+Math.random()*0.5}s ease-out forwards`;
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(), 1300);
+  }
+}
+function confettiBig(){
+  const emojis = ['❤️','🩷','⭐','✨','🌸','💫'];
+  for(let i=0;i<60;i++){
+    setTimeout(()=>{
+      const s = document.createElement('span');
+      s.className = 'burst-item';
+      s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      s.style.left = (Math.random()*100)+'vw';
+      s.style.top = '-30px';
+      s.style.fontSize = (16+Math.random()*16)+'px';
+      s.style.setProperty('--tx', (Math.random()*160-80)+'px');
+      s.style.setProperty('--ty', (window.innerHeight+80)+'px');
+      s.style.setProperty('--rot', (Math.random()*720-360)+'deg');
+      s.style.animation = `burstMove ${1.6+Math.random()*1}s ease-in forwards`;
+      document.body.appendChild(s);
+      setTimeout(()=>s.remove(), 3000);
+    }, i*22);
+  }
+}
+
+/* ============ SOUND (structure only, no autoplay) ============ */
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔈';
+  // hook: if audio elements are added later, toggle their muted state here.
+}
+function click(){ /* placeholder for click sfx hook */ }
+
+/* ============ EASTER EGGS: scene 1 ============ */
+function dontClick(){
+  openModal("I knew you would.\nI know you secretly love all this attention. 😭❤️", '🙈');
+}
+function dodge(el){
+  const x = Math.random()*70+'vw';
+  const y = Math.random()*60+'vh';
+  el.style.left = x;
+  el.style.top = y;
+  el.style.bottom = 'auto';
+}
+
+/* ============ SCENE 2 ============ */
+function answerWrong(){
+  openModal("Wrong answer.\nTry again, madam. 😭", '🙅‍♀️');
+}
+function answerCorrect(){
+  openModal("Correct.\nToday, you're the main character. 👑❤️", '✅');
+  setTimeout(()=>{ closeModal(); goTo(3); }, 1400);
+}
+
+/* ============ SCENE 3: balloons ============ */
+const balloonData = [
+  {msg:"Pretty. Obviously.", color:'#ff8aa1'},
+  {msg:"You're officially allowed to be ridiculously adorable today.", color:'#a9dcf9'},
+  {msg:"Cute. Dangerously so.", color:'#ffcf6b'},
+  {msg:"Main character energy. My main character.", color:'#d9c9f7'},
+  {msg:"My favourite person, actually.", color:'#e94360'},
+  {msg:"Today, you're officially allowed to steal all the attention. It's your birthday, after all. ❤️", color:'#8fc9f7'},
+  {msg:"Mine 👀", color:'#ff6f91'},
+];
+let balloonsPopped = 0;
+function initBalloons(){
+  const field = document.getElementById('balloon-field');
+  if(field.dataset.built) return;
+  field.dataset.built = '1';
+  const positions = [
+    {l:'6%',t:'8%'},{l:'62%',t:'2%'},{l:'30%',t:'20%'},{l:'8%',t:'45%'},
+    {l:'68%',t:'40%'},{l:'40%',t:'55%'},{l:'20%',t:'68%'}
+  ];
+  balloonData.forEach((b,i)=>{
+    const el = balloonSVG(b.color);
+    el.style.left = positions[i].l;
+    el.style.top = positions[i].t;
+    el.style.animationDelay = (i*0.3)+'s';
+    el.onclick = ()=> popBalloon(el, b.msg);
+    field.appendChild(el);
+  });
+  // special DON'T CLICK balloon
+  const special = balloonSVG('#c9c9c9');
+  special.style.left = '46%';
+  special.style.top = '30%';
+  special.title = "DON'T CLICK";
+  const label = document.createElement('div');
+  label.textContent = "DON'T CLICK";
+  label.style.cssText = 'position:absolute;top:38%;left:50%;font-size:10px;font-weight:700;color:#556;pointer-events:none;';
+  special.appendChild(label);
+  special.onclick = ()=> popBalloon(special, "Why did you click it 😭\nYou literally had ONE job.", true);
+  field.appendChild(special);
+}
+function balloonSVG(color){
+  const wrap = document.createElement('div');
+  wrap.className = 'balloon';
+  wrap.style.position='absolute';
+  wrap.innerHTML = `<svg viewBox="0 0 64 84" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="32" cy="30" rx="26" ry="30" fill="${color}"/>
+    <path d="M32 60 L28 68 L36 68 Z" fill="${color}"/>
+    <line x1="32" y1="68" x2="32" y2="84" stroke="#bbb" stroke-width="1.5"/>
+    <ellipse cx="24" cy="18" rx="7" ry="10" fill="rgba(255,255,255,0.35)"/>
+  </svg>`;
+  return wrap;
+}
+function popBalloon(el, msg, isSpecial){
+  if(el.classList.contains('launched')) return;
+  el.classList.add('launched');
+  burstFrom(el, isSpecial ? '💔✨' : '✨🩷', 14);
+  setTimeout(()=> openModal(msg, isSpecial ? '😭' : '🎈'), 350);
+  balloonsPopped++;
+  if(isSpecial){
+    setTimeout(()=>{ openModal("...okay fine, here's a heart anyway. ❤️", '❤️'); }, 2000);
+  }
+}
+
+/* ============ SCENE 4: roses ============ */
+const roseMessages = [
+  "Somehow you make ordinary days feel less ordinary.",
+  "You're the kind of person who stays in someone's thoughts long after the conversation ends.",
+  "I could explain why you're special… but honestly, I'd rather spend forever finding new reasons.",
+  "Today belongs to you… and honestly, it suits you. ❤️",
+  "One rose wasn't enough.\nSo I made a whole garden."
+];
+function initRoses(){
+  const field = document.getElementById('rose-field');
+  if(field.dataset.built) return;
+  field.dataset.built = '1';
+  const positions = [
+    {l:'8%',t:'12%'},{l:'55%',t:'6%'},{l:'30%',t:'32%'},{l:'70%',t:'42%'},{l:'12%',t:'55%'}
+  ];
+  roseMessages.forEach((m,i)=>{
+    const r = document.createElement('div');
+    r.className = 'rose';
+    r.textContent = '🌹';
+    r.style.left = positions[i].l;
+    r.style.top = positions[i].t;
+    r.onclick = ()=>{ burstFrom(r,'🌸',8); openModal(m, '🌹'); };
+    field.appendChild(r);
+  });
+  const secret = document.createElement('div');
+  secret.className = 'rose secret';
+  secret.textContent = '🌹';
+  secret.style.left = '46%';
+  secret.style.top = '68%';
+  secret.onclick = ()=>{
+    burstFrom(secret,'❤️🌹✨',20);
+    openModal("If you ever forget how much you matter — this rose is your reminder. You are, quite simply, the best part of my everything, Geet.", '🔒🌹');
+  };
+  field.appendChild(secret);
+  const label = document.createElement('div');
+  label.textContent = 'Secret 🌹';
+  label.style.cssText = 'position:absolute; left:44%; top:80%; font-family:Caveat,cursive; font-size:16px; color:var(--ink-soft);';
+  field.appendChild(label);
+}
+
+/* ============ SCENE 5: heart puzzle ============ */
+const teasingHearts = ["Nice try 😭","Wrong heart, detective.","Close… but no.","Why are you clicking everything? 😂","Okay okay, you're getting warmer."];
+function initHeartPuzzle(){
+  const field = document.getElementById('heart-field');
+  if(field.dataset.built) return;
+  field.dataset.built = '1';
+  const positions = [
+    {l:'10%',t:'10%'},{l:'55%',t:'4%'},{l:'30%',t:'34%'},{l:'70%',t:'40%'},{l:'12%',t:'60%'},{l:'50%',t:'66%'}
+  ];
+  const correctIndex = Math.floor(Math.random()*positions.length);
+  positions.forEach((p,i)=>{
+    const h = document.createElement('div');
+    h.className = 'puzzle-heart';
+    h.textContent = '💗';
+    h.style.left = p.l; h.style.top = p.t;
+    h.style.animationDelay = (i*0.2)+'s';
+    if(i===correctIndex){
+      h.onclick = ()=> solvePuzzle(h);
+    } else {
+      const msg = teasingHearts[i % teasingHearts.length];
+      h.onclick = ()=>{ h.style.transform='scale(0.85)'; openModal(msg,'💭'); setTimeout(()=>h.style.transform='',200); };
+    }
+    field.appendChild(h);
+  });
+}
+function solvePuzzle(el){
+  burstFrom(el, '❤️🌹✨', 26);
+  confettiBig();
+  setTimeout(()=> openModal("Finally found it.", '💗'), 300);
+  setTimeout(()=>{ closeModal(); goTo(6); }, 1900);
+}
+
+/* ============ SCENE 6: gift box ============ */
+const giftNotes = [
+  "The way you talk.",
+  "The little things you don't even realise you do.",
+  "How you manage to be effortlessly cute without even trying.",
+  "The way your presence changes the mood.",
+  "The fact that you're simply… you.",
+  "Okay this one is classified information.",
+  "Consider this your official permission to be extra cute today. ❤️"
+];
+function openGift(){
+  const wrap = document.getElementById('giftbox-wrap');
+  if(wrap.dataset.opened) return;
+  wrap.dataset.opened = '1';
+  burstFrom(wrap.querySelector('.giftbox'), '⭐❤️✨', 22);
+  wrap.style.transition='transform .3s ease';
+  wrap.style.transform='scale(0.9)';
+  setTimeout(()=>{
+    wrap.style.display='none';
+    const nw = document.getElementById('notes-wrap');
+    nw.style.display='flex';
+    giftNotes.forEach((m,i)=>{
+      const c = document.createElement('div');
+      c.className='note-card';
+      c.textContent = (i<5) ? m : '💌 tap to reveal';
+      c.onclick = ()=> openModal(m, '⭐');
+      nw.appendChild(c);
+    });
+    document.getElementById('s6-next').style.display='inline-block';
+  }, 350);
+}
+
+/* ============ SCENE 7 ============ */
+function verdict(){
+  openModal("Verdict:\nToday, I have absolutely no complaints… you're just too pretty to argue with. ❤️\n\nSentence: you have to stay in my life. No appeals accepted.", '⚖️');
+  setTimeout(()=>{ closeModal(); goTo(8); }, 2400);
+}
+
+/* ============ SCENE 8: letter ============ */
+const letterText = `Geet,
+
+I wanted to write this instead of just saying it, because some things deserve more thought than a text typed in two seconds.
+
+I don't think you fully realise the effect you have on the people around you — the way a room shifts a little when you walk in, the way you listen when someone's having a hard day, the way you can turn a completely ordinary afternoon into something worth remembering just by being in it. I've noticed it. I notice most things about you, actually, whether you know it or not.
+
+You deserve a year that's kinder to you than the last one was. You deserve people who show up, plans that actually happen, and days where you don't have to be the strong one. You deserve to be celebrated exactly as loudly as you make other people feel loved — which, if you've noticed, is a lot.
+
+So today, I hope you let yourself be a little spoiled. I hope you eat the good food, take the pictures, laugh too loud at something dumb, and end the day knowing that at least one person spent an unreasonable number of hours building an entire website just to tell you all this.
+
+Happy birthday, Geet. Here's to you being exactly as difficult, wonderful, and impossible to replace as you've always been.
+
+— always, in some quiet corner of my thoughts.`;
+
+function openLetter(){
+  const wrap = document.getElementById('envelope-wrap');
+  if(wrap.dataset.opened) return;
+  wrap.dataset.opened='1';
+  burstFrom(wrap.querySelector('.envelope'), '💌✨', 14);
+  setTimeout(()=>{
+    wrap.style.display='none';
+    const p = document.getElementById('letter-paper');
+    p.style.display='block';
+    p.textContent = letterText;
+    document.getElementById('s8-next').style.display='inline-block';
+  }, 300);
+}
+
+/* ============ SCENE 9: final trick ============ */
+let s9started = false;
+function startFinalTrick(){
+  if(s9started) return;
+  s9started = true;
+  setTimeout(()=>{
+    document.getElementById('s9-text1').style.display='none';
+    document.getElementById('s9-text2').style.display='block';
+    setTimeout(()=>{
+      document.getElementById('s9-wait-btn').style.display='inline-block';
+    }, 600);
+  }, 2000);
+}
+function finalReveal(){
+  confettiBig();
+  setTimeout(()=>confettiBig(), 400);
+  setTimeout(()=> goTo(10), 900);
+}
+
+/* ============ SCENE 10 ============ */
+function lastSurprise(btn){
+  burstFrom(btn, '❤️🩷🌹', 24);
+  openModal("If I had to pick one favourite thing about this whole year, it would still be you.\n\nHappy birthday. I love you.", '❤️');
+}
+
+/* ============ HIDDEN BUTTERFLY EASTER EGG (final scene) ============ */
+let bfCaught = false;
+let bfMoveTimer = null;
+let bfSparkleTimer = null;
+let bfLastPos = {x:0, y:0};
+
+function bfRandomPoint(){
+  const w = window.innerWidth, h = window.innerHeight;
+  const margin = 26;
+  let x, y, tries = 0;
+  do{
+    x = margin + Math.random()*(w - margin*2);
+    y = margin + Math.random()*(h - margin*2);
+    tries++;
+  } while(tries < 8 && x > w*0.24 && x < w*0.76 && y > h*0.16 && y < h*0.74);
+  return {x, y};
+}
+
+function initButterfly(){
+  if(document.getElementById('butterfly')) return;
+  const bf = document.createElement('div');
+  bf.id = 'butterfly';
+  bf.innerHTML = `
+    <div class="bf-flip" id="bf-flip">
+      <div class="bf-bob">
+        <svg class="butterfly-svg" viewBox="0 0 60 46" xmlns="http://www.w3.org/2000/svg">
+          <g class="bf-wing"><path d="M30 20 C 10 0, -5 5, 5 22 C -5 35, 15 40, 30 24 Z" fill="#bfe3fb" stroke="#8fc9f7" stroke-width="0.8"/></g>
+          <g class="bf-wing"><path d="M30 20 C 50 0, 65 5, 55 22 C 65 35, 45 40, 30 24 Z" fill="#dcefff" stroke="#8fc9f7" stroke-width="0.8"/></g>
+          <ellipse cx="30" cy="22" rx="2.2" ry="10" fill="#5a7ba0"/>
+          <line x1="30" y1="14" x2="26" y2="8" stroke="#5a7ba0" stroke-width="1"/>
+          <line x1="30" y1="14" x2="34" y2="8" stroke="#5a7ba0" stroke-width="1"/>
+        </svg>
+        <div class="bf-heart" id="bf-heart">❤️</div>
+      </div>
+    </div>`;
+  bf.onclick = catchButterfly;
+  document.body.appendChild(bf);
+  const start = bfRandomPoint();
+  bf.style.left = start.x + 'px';
+  bf.style.top = start.y + 'px';
+  bfLastPos = start;
+}
+
+function showButterfly(){
+  const bf = document.getElementById('butterfly');
+  if(!bf || bfCaught) return;
+  bf.style.display = 'block';
+  // quiet fade-in after a delay so it isn't immediately obvious
+  setTimeout(()=>{
+    if(bfCaught) return;
+    bf.style.transition = 'opacity 1.4s ease';
+    bf.style.opacity = '1';
+    if(!bfMoveTimer) bfScheduleMove();
+    if(!bfSparkleTimer) bfSparkleTimer = setInterval(spawnBfSparkle, 550);
+  }, 4200 + Math.random()*2600);
+}
+
+function hideButterfly(){
+  const bf = document.getElementById('butterfly');
+  if(bf) bf.style.display = 'none';
+  if(bfMoveTimer){ clearTimeout(bfMoveTimer); bfMoveTimer = null; }
+  if(bfSparkleTimer){ clearInterval(bfSparkleTimer); bfSparkleTimer = null; }
+}
+
+function bfScheduleMove(){
+  if(bfCaught) return;
+  const scene = document.getElementById('scene-10');
+  if(!scene.classList.contains('active')){ bfMoveTimer = setTimeout(bfScheduleMove, 1000); return; }
+  const bf = document.getElementById('butterfly');
+  if(!bf) return;
+  const pt = bfRandomPoint();
+  const dx = pt.x - bfLastPos.x;
+  const dist = Math.hypot(pt.x - bfLastPos.x, pt.y - bfLastPos.y);
+  const duration = Math.max(1.6, Math.min(4.4, dist/150));
+  bf.style.transition = `left ${duration}s ease-in-out, top ${duration}s ease-in-out`;
+  const flip = document.getElementById('bf-flip');
+  if(flip) flip.classList.toggle('facing-left', dx < 0);
+  bf.style.left = pt.x + 'px';
+  bf.style.top = pt.y + 'px';
+  bfLastPos = pt;
+  const pause = 900 + Math.random()*2600;
+  bfMoveTimer = setTimeout(bfScheduleMove, duration*1000 + pause);
+}
+
+function spawnBfSparkle(){
+  const bf = document.getElementById('butterfly');
+  if(!bf || bf.style.display === 'none' || bf.style.opacity === '0') return;
+  const rect = bf.getBoundingClientRect();
+  const s = document.createElement('span');
+  s.textContent = '✨';
+  s.style.cssText = `position:fixed; left:${rect.left + rect.width/2 + (Math.random()*16-8)}px; top:${rect.top + rect.height/2 + (Math.random()*16-8)}px; font-size:${8+Math.random()*6}px; pointer-events:none; z-index:14; animation: bfSparkleFade 1s ease forwards;`;
+  document.body.appendChild(s);
+  setTimeout(()=> s.remove(), 1000);
+}
+
+function catchButterfly(){
+  if(bfCaught) return;
+  bfCaught = true;
+  if(bfMoveTimer){ clearTimeout(bfMoveTimer); bfMoveTimer = null; }
+  if(bfSparkleTimer){ clearInterval(bfSparkleTimer); bfSparkleTimer = null; }
+  const bf = document.getElementById('butterfly');
+  const flip = document.getElementById('bf-flip');
+  if(flip) flip.classList.remove('facing-left');
+  const cx = window.innerWidth/2 - 20;
+  const cy = window.innerHeight/2 - 16;
+  bf.style.transition = 'left .9s cubic-bezier(.3,.8,.4,1), top .9s cubic-bezier(.3,.8,.4,1)';
+  bf.style.left = cx + 'px';
+  bf.style.top = cy + 'px';
+  const fastTrail = setInterval(spawnBfSparkle, 90);
+  setTimeout(()=>{
+    clearInterval(fastTrail);
+    const svg = bf.querySelector('.butterfly-svg');
+    const heart = document.getElementById('bf-heart');
+    svg.style.transition = 'opacity .4s ease, transform .4s ease';
+    svg.style.opacity = '0';
+    svg.style.transform = 'scale(0.5) rotate(10deg)';
+    heart.style.transition = 'opacity .45s ease, transform .45s ease';
+    heart.style.opacity = '1';
+    heart.style.transform = 'scale(1.3)';
+    burstFrom(bf, '❤️✨🩷', 22);
+    setTimeout(()=>{ heart.style.transform = 'scale(1)'; }, 300);
+    setTimeout(()=> openButterflyModal(), 550);
+  }, 950);
+}
+
+function openButterflyModal(){
+  const textEl = document.getElementById('modal-text');
+  textEl.innerHTML = "You found one more thing I hid for you.<br><br>I guess you really had to explore everything, huh? 👀❤️<br><br><button class=\"btn\" style=\"margin-top:14px;\" onclick=\"closeButterflyModal()\">Okay, one last thing…</button>";
+  document.getElementById('modal-deco').textContent = '🦋❤️';
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeButterflyModal(){
+  const card = document.querySelector('#modal-overlay .modal-card');
+  card.classList.add('closing');
+  burstFrom(card, '❤️', 10);
+  setTimeout(()=>{
+    document.getElementById('modal-overlay').classList.remove('show');
+    card.classList.remove('closing');
+    document.getElementById('modal-text').innerHTML = '';
+  }, 280);
+}
+
+/* ============ INIT ============ */
+renderProgress();
+goTo(1, false);
+history = [1];
+</script>
+</body>
+</html>
